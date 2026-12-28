@@ -1414,3 +1414,114 @@ html, body {
   }
   .codex-scroll { max-height: 52dvh; }
 }
+
+/* ==========================================================================
+   IMMUNE PULSE v4.3 — Interactive Guided Tutorial Banner & Graduation Modal
+   ========================================================================== */
+.tutorial-banner {
+  pointer-events: auto;
+  width: min(760px, 92vw);
+  margin: 10px auto 0;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(10, 32, 48, 0.92), rgba(8, 20, 34, 0.94));
+  border: 1.5px solid rgba(88, 240, 255, 0.65);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(88, 240, 255, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.tutorial-banner[hidden] { display: none !important; }
+
+.tut-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tut-step-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(88, 240, 255, 0.2);
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.tutorial-banner strong {
+  font-size: 0.88rem;
+  color: #ffffff;
+  line-height: 1.4;
+}
+
+.tut-skip-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #b7d2e4;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tut-skip-btn:hover {
+  border-color: var(--cyan);
+  color: #ffffff;
+}
+
+.tut-badges-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.tut-check-badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(61, 245, 167, 0.14);
+  border: 1px solid rgba(61, 245, 167, 0.45);
+  color: #7dffcc;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.tut-lobby-link {
+  margin-top: 14px;
+  background: none;
+  border: none;
+  color: #8fb4ca;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tut-lobby-link:hover { color: var(--cyan); }
+
+@media (max-width: 680px) {
+  .tutorial-banner {
+    margin-top: 6px;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .tutorial-banner strong { font-size: 0.76rem; }
+  .tut-step-pill { font-size: 0.66rem; padding: 2px 8px; }
+}
+
+@media (max-height: 500px) and (min-width: 520px) {
+  .tutorial-banner {
+    margin-top: 5px;
+    padding: 6px 12px;
+  }
+  .tutorial-banner strong { font-size: 0.78rem; }
+}

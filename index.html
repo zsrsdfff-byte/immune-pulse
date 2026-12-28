@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>免疫防线：微观战场 — IMMUNE PULSE</title>
-  <link rel="stylesheet" href="styles/immune.css?v=8" />
+  <link rel="stylesheet" href="styles/immune.css?v=9" />
 </head>
 <body>
   <canvas id="game-canvas" aria-label="免疫防线微观血管战场"></canvas>
@@ -42,6 +42,15 @@
       </div>
     </div>
 
+    <!-- Interactive Onboarding Tutorial Guide Banner (Shown only during Tutorial!) -->
+    <div class="tutorial-banner" id="tutorial-banner" hidden>
+      <div class="tut-left">
+        <span class="tut-step-pill" id="tut-step-pill">🎓 新手教程 1 / 4</span>
+        <strong id="tut-step-text">移动鼠标 / WASD（手机端任意处滑动摇杆），游进发光目标圈！</strong>
+      </div>
+      <button class="tut-skip-btn" id="btn-skip-tutorial">跳过教程</button>
+    </div>
+
     <!-- Boss Health Bar (Appears dynamically on Boss waves!) -->
     <div class="boss-bar-wrap" id="boss-bar-wrap" hidden>
       <div class="boss-bar-head">
@@ -65,6 +74,6 @@
   <!-- Title / Level-Up Draft / Pause / Game-Over Overlay -->
   <div id="overlay-layer" class="overlay-layer"></div>
 
-  <script type="module" src="js/game.js?v=7"></script>
+  <script type="module" src="js/game.js?v=9"></script>
 </body>
 </html>

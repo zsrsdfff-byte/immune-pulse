@@ -32,6 +32,7 @@ function loadMeta() {
       bestKills: Number(raw.bestKills || 0),
       bestTime: Number(raw.bestTime || 0),
       clearedChapters: Array.isArray(raw.clearedChapters) ? raw.clearedChapters : [],
+      tutorialDone: Boolean(raw.tutorialDone),
       mapRecords: raw.mapRecords && typeof raw.mapRecords === 'object' ? raw.mapRecords : {},
       enemyKills: raw.enemyKills && typeof raw.enemyKills === 'object' ? raw.enemyKills : {},
       bossKills: raw.bossKills && typeof raw.bossKills === 'object' ? raw.bossKills : {},
@@ -39,7 +40,7 @@ function loadMeta() {
     };
   } catch {
     return {
-      dna: 0, bestKills: 0, bestTime: 0, clearedChapters: [], mapRecords: {},
+      dna: 0, bestKills: 0, bestTime: 0, clearedChapters: [], tutorialDone: false, mapRecords: {},
       enemyKills: {}, bossKills: {},
       lab: { meta_hp: 0, meta_dmg: 0, meta_spd: 0, meta_magnet: 0 }
     };
@@ -83,9 +84,16 @@ class ImmunePulseGame {
       phase: Math.random() * 6
     }));
 
+    this.isTutorial = false;
+    this.tutorial = { step: 0, target: null, finishTimer: 0 };
+
     this._resetRunState();
     this._bindEvents();
-    this._showTitle();
+    if (!this.meta.tutorialDone) {
+      this._startTutorial();
+    } else {
+      this._showTitle();
+    }
     requestAnimationFrame((t) => this._loop(t));
   }
 
@@ -381,6 +389,11 @@ class ImmunePulseGame {
       if (this.mode === 'playing') this._pauseGame();
       else if (this.mode === 'paused') this._resumeGame();
     });
+    document.getElementById('btn-skip-tutorial')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sfx.unlock(); sfx.playShoot();
+      this._finishTutorialAndGoMain(false);
+    });
   }
 
   /* ========================================================================
@@ -417,6 +430,9 @@ class ImmunePulseGame {
      Title Lobby: COMPLETELY SEPARATED Campaign Timeline vs. Endless Maps!
      ======================================================================== */
   _showTitle() {
+    this.isTutorial = false;
+    const tutEl = document.getElementById('tutorial-banner');
+    if (tutEl) tutEl.hidden = true;
     this.mode = 'title';
     hudEl.hidden = true;
     overlayEl.hidden = false;
@@ -530,6 +546,7 @@ class ImmunePulseGame {
           </button>
           <button class="btn-dna-lab" id="btn-open-lab">🧬 基因实验室（${m.dna} DNA）</button>
           <button class="btn-codex" id="btn-open-codex">🔬 显微图谱百科</button>
+          <button class="btn-codex" id="btn-replay-tutorial" style="padding:11px 16px;">🎓 新手教程</button>
         </div>
 
         <div class="best-strip v3-strip">
@@ -579,6 +596,10 @@ class ImmunePulseGame {
     document.getElementById('btn-open-codex').addEventListener('click', () => {
       sfx.unlock(); sfx.playShoot();
       this._showCodex('enemies', 'title');
+    });
+    document.getElementById('btn-replay-tutorial')?.addEventListener('click', () => {
+      sfx.unlock(); sfx.playLevelUp();
+      this._startTutorial();
     });
     document.getElementById('btn-start-game').addEventListener('click', () => {
       sfx.unlock();
@@ -899,7 +920,205 @@ class ImmunePulseGame {
     });
   }
 
+  /* ========================================================================
+     Interactive 4-Step Onboarding Tutorial + Graduation Choice Modal!
+     ======================================================================== */
+  _startTutorial() {
+    this.isTutorial = true;
+    this.playMode = 'campaign';
+    this.selectedAgentId = 'neutrophil';
+    this.selectedChapterId = 'ch1';
+    this._resetRunState();
+    this.mode = 'playing';
+    overlayEl.hidden = true;
+    overlayEl.innerHTML = '';
+    hudEl.hidden = false;
+
+    this.player.x = Math.round(this.w * 0.30);
+    this.player.y = Math.round(this.h * 0.54);
+    this.player.xpNeed = 12;
+
+    this.tutorial = {
+      step: 1,
+      target: { x: Math.round(this.w * 0.72), y: Math.round(this.h * 0.54), r: 46 },
+      finishTimer: 0
+    };
+    this._updateTutorialBanner();
+    this._syncHud();
+  }
+
+  _updateTutorialBanner() {
+    const el = document.getElementById('tutorial-banner');
+    const pill = document.getElementById('tut-step-pill');
+    const txt = document.getElementById('tut-step-text');
+    if (!el || !pill || !txt) return;
+    if (!this.isTutorial) { el.hidden = true; return; }
+    el.hidden = false;
+    const s = this.tutorial.step;
+    const isTouch = window.matchMedia('(pointer: coarse)').matches || this.screenW <= 680;
+    pill.textContent = `🎓 新手教程 ${Math.min(4, s)} / 4`;
+    if (s === 1) {
+      txt.textContent = isTouch
+        ? '走位教学：在屏幕任意处按下滑动摇杆，游进右侧发光目标圈！'
+        : '走位教学：移动鼠标或按 WASD，游进右侧发光目标圈！';
+    } else if (s === 2) {
+      txt.textContent = '攻击与升级：免疫细胞会自动开火！击碎链球菌并靠近吸取发光结晶完成首次升级！';
+    } else if (s === 3) {
+      txt.textContent = isTouch
+        ? '避险与大招：避开红线与毒弹，点击右下角【⚡ 清屏波】一举清场！'
+        : '避险与大招：避开红线与毒弹，按【空格 / 右键】或点下方按钮释放清屏波！';
+    } else {
+      txt.textContent = '抢夺器官机关：撞破漂浮的发光【O2 氧气泡】回血并炸出冲击波（别被细菌抢先吃掉）！';
+    }
+  }
+
+  _advanceTutorialStep(nextStep) {
+    this.tutorial.step = nextStep;
+    this.tutorial.target = null;
+    sfx.playLevelUp();
+
+    if (nextStep === 2) {
+      this._addFloatText({ x: this.player.x, y: this.player.y - 34, text: '✓ 走位掌握！', color: '#3df5a7', size: 17, life: 1.2 }, true);
+      this.player.xp = 0;
+      this.player.xpNeed = 12;
+      const offsets = [[-165, -80], [165, -80], [-150, 95], [150, 95]];
+      for (const [ox, oy] of offsets) {
+        this._spawnEnemy('strep', {
+          x: Math.max(50, Math.min(this.w - 50, this.player.x + ox)),
+          y: Math.max(90, Math.min(this.h - 60, this.player.y + oy))
+        });
+      }
+    } else if (nextStep === 3) {
+      this._addFloatText({ x: this.player.x, y: this.player.y - 34, text: '✓ 进化升级掌握！', color: '#3df5a7', size: 17, life: 1.2 }, true);
+      this.player.pulseCd = 0;
+      // Spawn gentle training squad (4 streps + 1 spitter + 1 slow-windup charger)
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        this._spawnEnemy('strep', {
+          x: Math.max(50, Math.min(this.w - 50, this.player.x + Math.cos(a) * 185)),
+          y: Math.max(90, Math.min(this.h - 60, this.player.y + Math.sin(a) * 150))
+        });
+      }
+      this._spawnEnemy('spitter', { x: Math.max(70, Math.min(this.w - 70, this.player.x + 230)), y: Math.max(100, this.player.y - 90) });
+      this._spawnEnemy('charger', { x: Math.max(70, Math.min(this.w - 70, this.player.x - 230)), y: Math.max(100, this.player.y - 70) });
+    } else if (nextStep === 4) {
+      this._addFloatText({ x: this.player.x, y: this.player.y - 34, text: '✓ 清屏大招掌握！', color: '#3df5a7', size: 17, life: 1.2 }, true);
+      this.enemies = [];
+      this.enemyShots = [];
+      this.neutralOrbs = [
+        { kind: 'o2', x: Math.round(this.w * 0.34), y: Math.round(this.h * 0.56), r: 22, vy: -4, phase: 0 },
+        { kind: 'o2', x: Math.round(this.w * 0.66), y: Math.round(this.h * 0.50), r: 22, vy: -4, phase: 2.2 }
+      ];
+      // Add 1 distant strep to showcase the O2 bubble shockwave
+      this._spawnEnemy('strep', { x: Math.round(this.w * 0.50), y: Math.round(this.h * 0.28) });
+    }
+    this._updateTutorialBanner();
+    this._syncHud();
+  }
+
+  _updateTutorialLogic(dt) {
+    const p = this.player;
+    const t = this.tutorial;
+
+    if (t.finishTimer > 0) {
+      t.finishTimer -= dt;
+      if (t.finishTimer <= 0) this._showTutorialComplete();
+      return;
+    }
+
+    if (t.step === 1 && t.target) {
+      if (Math.hypot(p.x - t.target.x, p.y - t.target.y) < t.target.r + p.r) {
+        this._addRing({ x: t.target.x, y: t.target.y, r: 20, maxR: 150, color: '#3df5a7', alpha: 0.9, thick: 4 });
+        this._advanceTutorialStep(2);
+      }
+    } else if (t.step === 2) {
+      // Safety net: if all streps cleared before player leveled up, spawn 2 more so player never gets stuck!
+      if (this.enemies.length === 0 && this.gems.length === 0 && p.lv < 2) {
+        this._spawnEnemy('strep', { x: Math.max(60, this.player.x + 150), y: Math.max(100, this.player.y - 70) });
+        this._spawnEnemy('strep', { x: Math.max(60, this.player.x - 150), y: Math.max(100, this.player.y + 70) });
+      }
+    } else if (t.step === 3) {
+      // Keep active skill ready quickly in tutorial so player can always try it!
+      if (p.pulseCd > 2.0) p.pulseCd = 2.0;
+    } else if (t.step === 4) {
+      // Keep O2 bubbles inside screen if they drifted high or were stolen by strep
+      if (this.neutralOrbs.length === 0) {
+        this.neutralOrbs.push({ kind: 'o2', x: Math.round(this.w * 0.50), y: Math.round(this.h * 0.54), r: 22, vy: -4, phase: 0 });
+      }
+    }
+  }
+
+  _showTutorialComplete() {
+    this.isTutorial = false;
+    const tutEl = document.getElementById('tutorial-banner');
+    if (tutEl) tutEl.hidden = true;
+
+    const firstTime = !this.meta.tutorialDone;
+    if (firstTime) {
+      this.meta.tutorialDone = true;
+      this.meta.dna += 20;
+      saveMeta(this.meta);
+    }
+
+    this.mode = 'victory';
+    sfx.playLegendary();
+    hudEl.hidden = true;
+    overlayEl.hidden = false;
+
+    overlayEl.innerHTML = `
+      <div class="title-card v4-lab-glass" style="max-width:620px;">
+        <div class="title-kicker" style="border-color:#3df5a7;color:#7dffcc;background:rgba(61,245,167,0.16);">
+          TRAINING COMPLETE · 新手实战考核通过！
+        </div>
+        <h1 style="font-size:clamp(1.7rem,4vw,2.4rem);">🎓 你已掌握核心免疫作战！</h1>
+        <div class="tut-badges-row">
+          <span class="tut-check-badge">✓ 灵活走位</span>
+          <span class="tut-check-badge">✓ 吸晶升级进化</span>
+          <span class="tut-check-badge">✓ 避险与清屏大招</span>
+          <span class="tut-check-badge">✓ 抢夺器官机关</span>
+        </div>
+        <p class="title-desc" style="margin:0 auto 18px;">
+          ${firstTime ? '已发放结业启动资金 <strong style="color:#ffd466;">+20 DNA</strong>！<br/>' : ''}
+          需要再重新练习一遍新手教程，还是直接正式开启《0号病患》主线游戏？
+        </p>
+        <div class="title-cta-row">
+          <button class="btn-play-glow" id="btn-tut-start-main">🚀 已掌握，正式开始主线游戏！</button>
+          <button class="btn-dna-lab" id="btn-tut-replay">🔁 再来一遍新手教程</button>
+        </div>
+        <button class="tut-lobby-link" id="btn-tut-lobby">先去游戏大厅选角 / 看图谱百科</button>
+      </div>
+    `;
+
+    document.getElementById('btn-tut-start-main').addEventListener('click', () => {
+      sfx.playLevelUp();
+      this._finishTutorialAndGoMain(true);
+    });
+    document.getElementById('btn-tut-replay').addEventListener('click', () => {
+      sfx.playShoot();
+      this._startTutorial();
+    });
+    document.getElementById('btn-tut-lobby').addEventListener('click', () => {
+      sfx.playShoot();
+      this._showTitle();
+    });
+  }
+
+  _finishTutorialAndGoMain(openChapter1Briefing = true) {
+    this.isTutorial = false;
+    const tutEl = document.getElementById('tutorial-banner');
+    if (tutEl) tutEl.hidden = true;
+    this.meta.tutorialDone = true;
+    saveMeta(this.meta);
+    this.playMode = 'campaign';
+    this.selectedChapterId = this._getHighestUnlockedChapter().id;
+    if (openChapter1Briefing) this._showChapterBriefing();
+    else this._showTitle();
+  }
+
   _startRun() {
+    this.isTutorial = false;
+    const tutEl = document.getElementById('tutorial-banner');
+    if (tutEl) tutEl.hidden = true;
     this._resetRunState();
     this.mode = 'playing';
     overlayEl.hidden = true;
@@ -1024,6 +1243,9 @@ class ImmunePulseGame {
     overlayEl.hidden = true;
     overlayEl.innerHTML = '';
     this.lastFrame = performance.now();
+    if (this.isTutorial && this.tutorial.step === 2) {
+      this._advanceTutorialStep(3);
+    }
     this._syncHud();
   }
 
@@ -1179,6 +1401,11 @@ class ImmunePulseGame {
             for (const e of this.enemies) {
               if (Math.hypot(e.x - b.x, e.y - b.y) < 120) this._damageEnemy(e, 26 * p.dmgMult);
             }
+            if (this.isTutorial && this.tutorial.step === 4 && this.tutorial.finishTimer <= 0) {
+              sfx.playLegendary();
+              this._addFloatText({ x: p.x, y: p.y - 34, text: '🎉 全部新手考核通过！', color: '#3df5a7', size: 18, life: 1.2 }, true);
+              this.tutorial.finishTimer = 0.85;
+            }
           }
           continue;
         }
@@ -1313,6 +1540,9 @@ class ImmunePulseGame {
         const push = e.isBoss ? 36 : 175;
         e.x += (dx / d) * push; e.y += (dy / d) * push;
       }
+    }
+    if (this.isTutorial && this.tutorial.step === 3) {
+      this._advanceTutorialStep(4);
     }
     this._syncHud();
   }
@@ -1968,30 +2198,34 @@ class ImmunePulseGame {
 
     this._updateNeutralMechanics(dt);
 
-    // Boss Spawning
-    if (this.playMode === 'campaign') {
-      if (!this.campaignBossSpawned && this.elapsed >= ch.bossTime) {
-        this.campaignBossSpawned = true;
-        this._spawnBoss(ch.bossId, 1.0);
-      }
+    if (this.isTutorial) {
+      this._updateTutorialLogic(dt);
     } else {
-      if (this.elapsed >= this.endlessNextBossTime) {
-        const bId = BOSS_ROTATION[this.endlessBossIdx % BOSS_ROTATION.length];
-        const endlessScale = 1 + this.endlessBossIdx * 0.32;
-        this.endlessBossIdx += 1;
-        this.endlessNextBossTime += 50;
-        this._spawnBoss(bId, endlessScale);
+      // Boss Spawning
+      if (this.playMode === 'campaign') {
+        if (!this.campaignBossSpawned && this.elapsed >= ch.bossTime) {
+          this.campaignBossSpawned = true;
+          this._spawnBoss(ch.bossId, 1.0);
+        }
+      } else {
+        if (this.elapsed >= this.endlessNextBossTime) {
+          const bId = BOSS_ROTATION[this.endlessBossIdx % BOSS_ROTATION.length];
+          const endlessScale = 1 + this.endlessBossIdx * 0.32;
+          this.endlessBossIdx += 1;
+          this.endlessNextBossTime += 50;
+          this._spawnBoss(bId, endlessScale);
+        }
       }
-    }
 
-    const baseInterval = this.playMode === 'campaign'
-      ? Math.max(0.28, (0.94 - this.elapsed * 0.0065) / Math.sqrt(ch.diffMult))
-      : Math.max(0.20, 0.88 - this.elapsed * 0.0052);
-    this.spawnAccum += dt;
-    if (this.spawnAccum >= baseInterval && this.enemies.length < 78) {
-      this.spawnAccum = 0;
-      this._spawnEnemy();
-      if (this.elapsed > 24 && Math.random() < 0.42) this._spawnEnemy();
+      const baseInterval = this.playMode === 'campaign'
+        ? Math.max(0.28, (0.94 - this.elapsed * 0.0065) / Math.sqrt(ch.diffMult))
+        : Math.max(0.20, 0.88 - this.elapsed * 0.0052);
+      this.spawnAccum += dt;
+      if (this.spawnAccum >= baseInterval && this.enemies.length < 78) {
+        this.spawnAccum = 0;
+        this._spawnEnemy();
+        if (this.elapsed > 24 && Math.random() < 0.42) this._spawnEnemy();
+      }
     }
 
     this._updateWeapons(dt);
@@ -2185,7 +2419,8 @@ class ImmunePulseGame {
   }
 
   _hurtPlayer(dmg, isPool = false) {
-    this.player.hp = Math.max(0, this.player.hp - dmg);
+    const floorHp = this.isTutorial ? Math.ceil(this.player.maxHp * 0.28) : 0;
+    this.player.hp = Math.max(floorHp, this.player.hp - dmg);
     if (!isPool) this.player.invuln = 0.48;
     this.shake = isPool ? 4 : 9;
     sfx.playHurt();
@@ -2217,7 +2452,9 @@ class ImmunePulseGame {
     document.getElementById('hud-clock').textContent = this._fmtTime(this.elapsed);
 
     let waveText = '';
-    if (this.playMode === 'campaign') {
+    if (this.isTutorial) {
+      waveText = `🎓 新手训练场 · 步骤 ${Math.min(4, this.tutorial.step)} / 4`;
+    } else if (this.playMode === 'campaign') {
       const rem = Math.max(0, Math.ceil(ch.bossTime - this.elapsed));
       waveText = this.campaignBossSpawned
         ? `📖 第${ch.chapterNo}章 · ⚔️ 击溃关底Boss通关！`
@@ -2354,6 +2591,24 @@ class ImmunePulseGame {
 
     // Render Neutral Dual-Use Map Features!
     this._renderNeutralMapFeatures(g, map);
+
+    // Tutorial Step 1 Glowing Target Waypoint Ring!
+    if (this.isTutorial && this.tutorial.step === 1 && this.tutorial.target) {
+      const tg = this.tutorial.target;
+      const pulseR = tg.r + Math.sin(this.globalTime * 5) * 6;
+      g.save();
+      g.fillStyle = 'rgba(61, 245, 167, 0.14)';
+      g.strokeStyle = '#3df5a7';
+      g.lineWidth = 3;
+      g.setLineDash([10, 7]);
+      g.beginPath(); g.arc(tg.x, tg.y, pulseR, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = '#a7f3d0';
+      g.font = 'bold 13px "Microsoft YaHei", sans-serif';
+      g.textAlign = 'center';
+      g.fillText('🎯 游进目标圈', tg.x, tg.y + 4);
+      g.restore();
+    }
 
     // 2. Ground Pools & Boss Warning Telegraphs
     for (const hp of this.hazardPools) {
