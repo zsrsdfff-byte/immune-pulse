@@ -52,8 +52,11 @@ function saveMeta(meta) {
 
 class ImmunePulseGame {
   constructor() {
-    this.w = window.innerWidth;
-    this.h = window.innerHeight;
+    this.screenW = window.innerWidth;
+    this.screenH = window.innerHeight;
+    this.viewScale = 1;
+    this.w = this.screenW;
+    this.h = this.screenH;
     this.mode = 'title'; // title | briefing | lab | codex | playing | draft | paused | victory | gameover
     this.codexReturnMode = 'title';
     this.codexTab = 'enemies';
@@ -66,11 +69,13 @@ class ImmunePulseGame {
     this.keys = new Set();
     this.pointer = { x: this.w / 2, y: this.h / 2, active: false };
     this.useMouseFollow = false;
+    this.joystick = { active: false, pointerId: null, ox: 0, oy: 0, cx: 0, cy: 0, dx: 0, dy: 0 };
     this.lastFrame = performance.now();
     this.globalTime = 0;
     this.shake = 0;
     this.hitStop = 0;
 
+    this._resize();
     this.rbcs = Array.from({ length: 34 }, () => this._makeRbc(true));
     this.synapses = Array.from({ length: 14 }, () => ({
       x: Math.random() * this.w,
@@ -80,7 +85,6 @@ class ImmunePulseGame {
 
     this._resetRunState();
     this._bindEvents();
-    this._resize();
     this._showTitle();
     requestAnimationFrame((t) => this._loop(t));
   }
@@ -235,16 +239,30 @@ class ImmunePulseGame {
   }
 
   _resize() {
-    this.w = canvas.width = window.innerWidth;
-    this.h = canvas.height = window.innerHeight;
-    if (this.liverSprings.length === 2) {
+    const prevPortrait = this.screenH > this.screenW;
+    this.screenW = canvas.width = window.innerWidth;
+    this.screenH = canvas.height = window.innerHeight;
+    // Automatically zoom out microscope lens on narrow phones so dodging space stays generous!
+    this.viewScale = Math.min(1, Math.min(this.screenW, this.screenH) / 620);
+    this.w = Math.round(this.screenW / this.viewScale);
+    this.h = Math.round(this.screenH / this.viewScale);
+
+    if (this.player) {
+      this.player.x = Math.max(24, Math.min(this.w - 24, this.player.x));
+      this.player.y = Math.max(46, Math.min(this.h - 24, this.player.y));
+    }
+    if (this.liverSprings && this.liverSprings.length === 2) {
       this.liverSprings[0].x = this.w * 0.27; this.liverSprings[0].y = this.h * 0.52;
       this.liverSprings[1].x = this.w * 0.73; this.liverSprings[1].y = this.h * 0.52;
     }
-    if (this.synapseNodes.length === 3) {
+    if (this.synapseNodes && this.synapseNodes.length === 3) {
       this.synapseNodes[0].x = this.w * 0.28; this.synapseNodes[0].y = this.h * 0.34;
       this.synapseNodes[1].x = this.w * 0.72; this.synapseNodes[1].y = this.h * 0.34;
       this.synapseNodes[2].x = this.w * 0.50; this.synapseNodes[2].y = this.h * 0.72;
+    }
+    const nowPortrait = this.screenH > this.screenW;
+    if (this.mode === 'playing' && prevPortrait !== nowPortrait) {
+      this._pauseGame();
     }
   }
 
@@ -277,22 +295,71 @@ class ImmunePulseGame {
 
     window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
 
-    canvas.addEventListener('pointermove', (e) => {
-      this.pointer.x = e.clientX;
-      this.pointer.y = e.clientY;
-      this.pointer.active = true;
-      if (this.mode === 'playing' && this.keys.size === 0) this.useMouseFollow = true;
-    });
-
     canvas.addEventListener('pointerdown', (e) => {
       sfx.unlock();
-      this.pointer.x = e.clientX;
-      this.pointer.y = e.clientY;
+      if (e.pointerType === 'touch') {
+        if (this.mode === 'playing' && !this.joystick.active) {
+          this.useMouseFollow = false;
+          this.joystick = {
+            active: true, pointerId: e.pointerId,
+            ox: e.clientX, oy: e.clientY,
+            cx: e.clientX, cy: e.clientY, dx: 0, dy: 0
+          };
+          try { canvas.setPointerCapture(e.pointerId); } catch {}
+        }
+        return;
+      }
+      this.pointer.x = e.clientX / this.viewScale;
+      this.pointer.y = e.clientY / this.viewScale;
       this.pointer.active = true;
       if (this.mode === 'playing') {
         if (e.button === 2) this._triggerPulseNova();
         else this.useMouseFollow = true;
       }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') {
+        if (this.joystick.active && e.pointerId === this.joystick.pointerId) {
+          const rawDx = e.clientX - this.joystick.ox;
+          const rawDy = e.clientY - this.joystick.oy;
+          const dist = Math.hypot(rawDx, rawDy);
+          const maxR = 46;
+          if (dist > 6) {
+            const clamped = Math.min(dist, maxR);
+            const mag = clamped / maxR;
+            this.joystick.cx = this.joystick.ox + (rawDx / dist) * clamped;
+            this.joystick.cy = this.joystick.oy + (rawDy / dist) * clamped;
+            this.joystick.dx = (rawDx / dist) * mag;
+            this.joystick.dy = (rawDy / dist) * mag;
+          } else {
+            this.joystick.cx = e.clientX;
+            this.joystick.cy = e.clientY;
+            this.joystick.dx = 0;
+            this.joystick.dy = 0;
+          }
+        }
+        return;
+      }
+      this.pointer.x = e.clientX / this.viewScale;
+      this.pointer.y = e.clientY / this.viewScale;
+      this.pointer.active = true;
+      if (this.mode === 'playing' && this.keys.size === 0) this.useMouseFollow = true;
+    });
+
+    const releaseJoystick = (e) => {
+      if (this.joystick.active && e.pointerId === this.joystick.pointerId) {
+        this.joystick.active = false;
+        this.joystick.pointerId = null;
+        this.joystick.dx = 0;
+        this.joystick.dy = 0;
+      }
+    };
+    canvas.addEventListener('pointerup', releaseJoystick);
+    canvas.addEventListener('pointercancel', releaseJoystick);
+    window.addEventListener('blur', () => {
+      this.joystick.active = false; this.joystick.dx = 0; this.joystick.dy = 0;
+      this.keys.clear();
     });
 
     canvas.addEventListener('contextmenu', (e) => {
@@ -875,6 +942,7 @@ class ImmunePulseGame {
   }
 
   _openDraft(isChestBonus = false) {
+    this.joystick.active = false; this.joystick.dx = 0; this.joystick.dy = 0;
     this.mode = 'draft';
     const readyEvos = SUPER_EVOLUTIONS.filter((ev) =>
       !this.evolutions.has(ev.id) &&
@@ -1866,7 +1934,7 @@ class ImmunePulseGame {
     }
     if (p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + p.regenRate * dt);
 
-    // Movement
+    // Movement (Keyboard WASD / Floating Touch Joystick / Desktop Mouse Follow)
     let ix = 0, iy = 0;
     if (this.keys.has('w') || this.keys.has('arrowup')) iy -= 1;
     if (this.keys.has('s') || this.keys.has('arrowdown')) iy += 1;
@@ -1881,6 +1949,9 @@ class ImmunePulseGame {
       const len = Math.hypot(ix, iy);
       p.vx += ((ix / len) * effSpeed - p.vx) * Math.min(1, dt * 12);
       p.vy += ((iy / len) * effSpeed - p.vy) * Math.min(1, dt * 12);
+    } else if (this.joystick.active) {
+      p.vx += (this.joystick.dx * effSpeed - p.vx) * Math.min(1, dt * 14);
+      p.vy += (this.joystick.dy * effSpeed - p.vy) * Math.min(1, dt * 14);
     } else if (this.useMouseFollow && this.pointer.active) {
       const dx = this.pointer.x - p.x, dy = this.pointer.y - p.y, dist = Math.hypot(dx, dy);
       if (dist > 10) {
@@ -2199,8 +2270,11 @@ class ImmunePulseGame {
     if (pBtn && pLbl) {
       const ready = p.pulseCd <= 0;
       pBtn.classList.toggle('ready', ready);
-      const skillName = p.isMacro ? '🔥 溶酶体吞噬漩涡' : '⚡ 细胞因子清屏波';
-      pLbl.textContent = ready ? `${skillName} [空格 / 右键]` : `${skillName}充能中 (${p.pulseCd.toFixed(1)}s)`;
+      const isCompact = this.screenW <= 680;
+      const skillName = p.isMacro ? (isCompact ? '🔥 吞噬漩涡' : '🔥 溶酶体吞噬漩涡') : (isCompact ? '⚡ 清屏波' : '⚡ 细胞因子清屏波');
+      pLbl.textContent = ready
+        ? (isCompact ? skillName : `${skillName} [空格 / 右键]`)
+        : (isCompact ? `${p.pulseCd.toFixed(1)}s` : `${skillName}充能中 (${p.pulseCd.toFixed(1)}s)`);
     }
   }
 
@@ -2217,6 +2291,7 @@ class ImmunePulseGame {
     const map = this._getActiveMap();
 
     g.save();
+    g.scale(this.viewScale, this.viewScale);
     if (this.shake > 0.5) g.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
 
     // 1. Calm Confocal Microscopy Backdrop
@@ -2498,6 +2573,22 @@ class ImmunePulseGame {
     }
 
     g.restore();
+
+    // Screen-Space Floating Touch Virtual Joystick (Never obscures the immune cell!)
+    if (this.mode === 'playing' && this.joystick.active) {
+      const j = this.joystick;
+      g.save();
+      g.fillStyle = 'rgba(88, 240, 255, 0.10)';
+      g.strokeStyle = 'rgba(88, 240, 255, 0.45)';
+      g.lineWidth = 2;
+      g.beginPath(); g.arc(j.ox, j.oy, 50, 0, Math.PI * 2); g.fill(); g.stroke();
+
+      g.fillStyle = 'rgba(88, 240, 255, 0.36)';
+      g.strokeStyle = '#7df6ff';
+      g.lineWidth = 2.2;
+      g.beginPath(); g.arc(j.cx, j.cy, 21, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.restore();
+    }
   }
 
   _renderNeutralMapFeatures(g, map) {

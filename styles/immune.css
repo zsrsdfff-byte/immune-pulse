@@ -1177,3 +1177,166 @@ html, body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   IMMUNE PULSE v4.1 — Mobile Phone & Tablet Touch Optimization
+   Floating Joystick HUD, Thumb-Zone Ultimate, 1-Screen Compact Draft & Safe Areas
+   ========================================================================== */
+html, body {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-hint { display: none; }
+
+.hud-layer {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.overlay-layer {
+  padding:
+    max(12px, env(safe-area-inset-top, 12px))
+    max(12px, env(safe-area-inset-right, 12px))
+    max(12px, env(safe-area-inset-bottom, 12px))
+    max(12px, env(safe-area-inset-left, 12px));
+}
+
+.title-card.wide-title, .codex-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (pointer: coarse), (max-width: 780px) {
+  .desktop-hint { display: none; }
+  .mobile-hint { display: inline; }
+
+  /* Right-Thumb Golden Zone Ultimate Button for effortless two-thumb mobile play! */
+  .hud-bottom-dock {
+    align-items: flex-end;
+    padding: 0 16px max(16px, env(safe-area-inset-bottom, 16px)) 16px;
+  }
+
+  .pulse-skill-btn {
+    padding: 13px 20px;
+    font-size: 0.9rem;
+    border-width: 2px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  }
+
+  .control-hint.mobile-hint {
+    align-self: center;
+    margin-top: 2px;
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 680px) {
+  /* Ultra-Clean Phone Portrait HUD (Zero wrapping collision!) */
+  .xp-bar-top { height: 15px; }
+  .xp-label {
+    top: 0;
+    right: 6px;
+    line-height: 15px;
+    font-size: 0.66rem;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: rgba(5, 12, 20, 0.78);
+  }
+
+  .hud-top-row {
+    padding: 10px 10px 0;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .hp-pill {
+    padding: 4px 8px;
+    gap: 5px;
+  }
+
+  .hp-track { width: 58px; height: 8px; }
+  .hp-pill strong { font-size: 0.7rem; }
+  .weapon-badge { padding: 2px 6px; font-size: 0.68rem; }
+
+  .hud-center-clock {
+    order: 3;
+    width: 100%;
+    padding: 3px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .hud-center-clock strong { font-size: 0.96rem; }
+  .hud-center-clock span { font-size: 0.68rem; }
+
+  .hud-right-group {
+    padding-right: 0;
+    gap: 5px;
+  }
+
+  .kill-pill, .combo-pill {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+  }
+
+  .hud-btn { width: 30px; height: 30px; font-size: 0.8rem; }
+
+  .boss-bar-wrap {
+    width: 92vw;
+    margin-top: 6px;
+    padding: 6px 10px;
+  }
+
+  .boss-bar-head { font-size: 0.72rem; }
+
+  /* 1-Screen Compact Horizontal Level-Up Draft Cards on Mobile (Zero scrolling!) */
+  .draft-title { font-size: 1.25rem; margin-bottom: 12px; }
+  .draft-kicker { font-size: 0.7rem; }
+  .draft-grid { gap: 10px; }
+
+  .mut-card {
+    padding: 13px 14px;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 12px;
+    row-gap: 3px;
+    align-items: center;
+  }
+
+  .mut-icon {
+    grid-row: 1 / span 3;
+    font-size: 1.9rem;
+    text-align: center;
+  }
+
+  .mut-card strong { font-size: 0.96rem; }
+  .mut-card p { font-size: 0.76rem; line-height: 1.38; }
+  .mut-key { display: none; }
+
+  /* Compact Phone Lobby, Briefing & Codex */
+  .title-card.v3-lobby, .briefing-modal, .codex-modal {
+    padding: 14px 14px 16px !important;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+
+  .lobby-header-row { gap: 10px; margin-bottom: 10px; }
+  .lobby-h1 { font-size: 1.48rem !important; }
+  .mode-switch { width: 100%; }
+  .mode-pill { flex: 1; padding: 7px 10px; font-size: 0.82rem; }
+
+  .v3-cta { flex-direction: column; align-items: stretch; }
+  .v3-cta .btn-play-glow, .v3-cta .btn-dna-lab, .v3-cta .btn-codex {
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 0.92rem;
+  }
+
+  .slide-frame, .slide-frame.lg { width: 66px; height: 66px; }
+  .codex-scroll { max-height: 58dvh; }
+  .codex-tab { padding: 6px 11px; font-size: 0.74rem; }
+}
