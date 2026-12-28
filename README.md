@@ -1,2 +1,10 @@
-# immune-pulse
-IMMUNE PULSE v2.1 - Bioluminescent cellular roguelike action game (免疫防线：微观战场)
+# 免疫防线：微观战场 (IMMUNE PULSE)
+
+一款无需安装、打开即玩的生物荧光微观免疫肉鸽动作游戏。
+
+👉 **在线试玩**：https://zsrsdfff-byte.github.io/immune-pulse/
+
+## 特色玩法
+- **三位免疫特工**：中性粒先锋、杀手T特工、重做后的近战吞噬推土机「巨噬泰坦」（碰普通细菌零伤直接生吞回血！）
+- **三大器官战场**：主动脉高速通道、肺泡荧光氧场（互动氧气泡）、血脑屏障深渊（×1.4 收益）
+- **四大传说超武进化** + **局外 DNA 永久基因强化实验室**

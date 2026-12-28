@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>免疫防线：微观战场 — IMMUNE PULSE</title>
+  <link rel="stylesheet" href="styles/immune.css?v=4" />
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="免疫防线微观血管战场"></canvas>
+
+  <!-- Minimalist Translucent In-Game HUD (Never obstructs the action!) -->
+  <div id="hud-layer" class="hud-layer" hidden>
+    <div class="xp-bar-top">
+      <div class="xp-bar-fill" id="hud-xp-fill"></div>
+      <span class="xp-label" id="hud-lv">LV 1</span>
+    </div>
+
+    <div class="hud-top-row">
+      <div class="hud-stat-group">
+        <div class="hp-pill">
+          <span class="hp-icon">❤️</span>
+          <div class="hp-track"><div class="hp-fill" id="hud-hp-fill"></div></div>
+          <strong id="hud-hp-text">100/100</strong>
+        </div>
+        <div class="weapon-icons" id="hud-weapons"></div>
+      </div>
+
+      <div class="hud-center-clock">
+        <strong id="hud-clock">00:00</strong>
+        <span id="hud-wave">WAVE 1 · 链球菌入侵</span>
+      </div>
+
+      <div class="hud-right-group">
+        <div class="kill-pill">🦠 <strong id="hud-kills">0</strong></div>
+        <div class="combo-pill" id="hud-combo" hidden>🔥 ×1</div>
+        <button class="hud-btn" id="btn-mute" title="开关音效">🔊</button>
+        <button class="hud-btn" id="btn-pause" title="暂停 [ESC]">⏸</button>
+      </div>
+    </div>
+
+    <!-- Boss Health Bar (Appears dynamically on Boss waves!) -->
+    <div class="boss-bar-wrap" id="boss-bar-wrap" hidden>
+      <div class="boss-bar-head">
+        <strong id="boss-name">☣️ 超级耐药菌王 · MRSA ALPHA</strong>
+        <span id="boss-hp-num">100%</span>
+      </div>
+      <div class="boss-bar-track"><div class="boss-bar-fill" id="boss-bar-fill"></div></div>
+    </div>
+
+    <!-- Bottom-Center Active Skill Pulse Button (Space / Click) -->
+    <div class="hud-bottom-dock">
+      <button class="pulse-skill-btn ready" id="btn-pulse-nova">
+        <span class="pulse-ring"></span>
+        <strong id="pulse-label">⚡ 细胞因子清屏波 [空格 / 右键]</strong>
+      </button>
+      <span class="control-hint">鼠标移动 或 WASD 走位 · 自动开火 · 吸取发光结晶进化</span>
+    </div>
+  </div>
+
+  <!-- Title / Level-Up Draft / Pause / Game-Over Overlay -->
+  <div id="overlay-layer" class="overlay-layer"></div>
+
+  <script type="module" src="js/game.js?v=4"></script>
+</body>
+</html>
