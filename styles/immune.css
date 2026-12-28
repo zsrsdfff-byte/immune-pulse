@@ -1340,3 +1340,77 @@ html, body {
   .codex-scroll { max-height: 58dvh; }
   .codex-tab { padding: 6px 11px; font-size: 0.74rem; }
 }
+
+/* ==========================================================================
+   Phone Landscape Short-Viewport Polish (e.g., 844x390, height <= 500px)
+   ========================================================================== */
+@media (max-height: 500px) and (min-width: 520px) {
+  .xp-bar-top { height: 14px; }
+  .xp-label {
+    top: 0;
+    right: 8px;
+    line-height: 14px;
+    font-size: 0.65rem;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: rgba(5, 12, 20, 0.8);
+  }
+
+  .hud-top-row {
+    padding: 6px 14px 0;
+    gap: 8px;
+  }
+
+  .hp-pill { padding: 4px 9px; gap: 6px; }
+  .hp-track { width: 84px; height: 8px; }
+  .hp-pill strong { font-size: 0.72rem; }
+  .weapon-badge { padding: 2px 6px; font-size: 0.68rem; }
+
+  .hud-center-clock {
+    padding: 3px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hud-center-clock strong { font-size: 1.02rem; }
+  .hud-center-clock span { font-size: 0.68rem; }
+
+  .hud-right-group { padding-right: 0; gap: 6px; }
+  .kill-pill, .combo-pill { padding: 4px 9px; font-size: 0.74rem; }
+  .hud-btn { width: 28px; height: 28px; font-size: 0.78rem; }
+
+  .boss-bar-wrap {
+    width: min(440px, 74vw);
+    margin-top: 5px;
+    padding: 5px 10px;
+  }
+  .boss-bar-head { font-size: 0.72rem; margin-bottom: 3px; }
+  .boss-bar-track { height: 8px; }
+
+  .hud-bottom-dock {
+    padding: 0 18px 10px;
+    align-items: flex-end;
+  }
+  .pulse-skill-btn { padding: 9px 18px; font-size: 0.82rem; }
+  .control-hint { display: none !important; }
+
+  /* Ultra-crisp 1-Screen 3-Column Draft in Phone Landscape (fits comfortably in 390px height!) */
+  .draft-wrap { max-width: 94vw; }
+  .draft-kicker { font-size: 0.68rem; margin-bottom: 2px; }
+  .draft-title { font-size: 1.2rem; margin-bottom: 10px; }
+  .draft-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .mut-card { padding: 12px 12px; gap: 5px; }
+  .mut-icon { font-size: 1.45rem; }
+  .mut-tag { font-size: 0.64rem; padding: 1px 7px; }
+  .mut-card strong { font-size: 0.88rem; }
+  .mut-card p { font-size: 0.72rem; line-height: 1.34; }
+  .mut-key { display: none; }
+
+  /* Compact Lobby / Briefing / Codex scrolling inside short landscape height */
+  .title-card.wide-title, .briefing-modal, .codex-modal {
+    padding: 14px 18px !important;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+  .codex-scroll { max-height: 52dvh; }
+}
