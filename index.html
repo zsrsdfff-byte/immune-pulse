@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#07121c" />
+  <meta name="theme-color" content="#060d17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>免疫防线：微观战场 — IMMUNE PULSE</title>
-  <link rel="stylesheet" href="styles/immune.css?v=9" />
+  <link rel="stylesheet" href="styles/immune.css?v=11" />
 </head>
 <body>
-  <canvas id="game-canvas" aria-label="免疫防线微观血管战场"></canvas>
+  <canvas id="game-canvas" aria-label="免疫防线微观战场"></canvas>
 
-  <!-- Minimalist Translucent In-Game HUD (Never obstructs the action!) -->
+  <!-- Clinical Vital-Monitor Translucent HUD (Uncluttered & Touch-Safe!) -->
   <div id="hud-layer" class="hud-layer" hidden>
     <div class="xp-bar-top">
       <div class="xp-bar-fill" id="hud-xp-fill"></div>
@@ -20,60 +20,79 @@
     </div>
 
     <div class="hud-top-row">
-      <div class="hud-stat-group">
-        <div class="hp-pill">
-          <span class="hp-icon">❤️</span>
+      <div class="hud-left-cluster">
+        <div class="vital-row">
+          <span class="vital-ico" id="hud-hp-ico"></span>
           <div class="hp-track"><div class="hp-fill" id="hud-hp-fill"></div></div>
-          <strong id="hud-hp-text">100/100</strong>
+          <strong class="hp-num" id="hud-hp-text">105/105</strong>
+        </div>
+        <div class="fever-row" id="hud-fever-row">
+          <span class="fever-tag" id="hud-fever-label">狂热</span>
+          <div class="fever-track"><div class="fever-fill" id="hud-fever-fill"></div></div>
         </div>
         <div class="weapon-icons" id="hud-weapons"></div>
       </div>
 
-      <div class="hud-center-clock">
+      <div class="hud-center-minimal">
         <strong id="hud-clock">00:00</strong>
-        <span id="hud-wave">WAVE 1 · 链球菌入侵</span>
+        <span id="hud-wave">第 1 章 · 准备迎敌</span>
       </div>
 
       <div class="hud-right-group">
-        <div class="kill-pill">🦠 <strong id="hud-kills">0</strong></div>
-        <div class="combo-pill" id="hud-combo" hidden>🔥 ×1</div>
-        <button class="hud-btn" id="btn-mute" title="开关音效">🔊</button>
-        <button class="hud-btn" id="btn-pause" title="暂停 [ESC]">⏸</button>
+        <div class="stat-chip kill-chip"><span id="hud-kill-ico"></span><strong id="hud-kills">0</strong></div>
+        <div class="stat-chip combo-chip" id="hud-combo" hidden>×1</div>
+        <button class="hud-btn" id="btn-mute" title="开关音效" aria-label="开关音效"></button>
+        <button class="hud-btn" id="btn-pause" title="暂停 [ESC]" aria-label="暂停"></button>
       </div>
     </div>
 
-    <!-- Interactive Onboarding Tutorial Guide Banner (Shown only during Tutorial!) -->
+    <!-- Interactive Onboarding Tutorial Guide Banner -->
     <div class="tutorial-banner" id="tutorial-banner" hidden>
       <div class="tut-left">
-        <span class="tut-step-pill" id="tut-step-pill">🎓 新手教程 1 / 4</span>
-        <strong id="tut-step-text">移动鼠标 / WASD（手机端任意处滑动摇杆），游进发光目标圈！</strong>
+        <span class="tut-step-pill" id="tut-step-pill">新手教程 1 / 4</span>
+        <strong id="tut-step-text">移动鼠标 / WASD（手机端任意处滑动摇杆），游进发光目标圈</strong>
       </div>
-      <button class="tut-skip-btn" id="btn-skip-tutorial">跳过教程</button>
+      <button class="tut-skip-btn" id="btn-skip-tutorial">跳过</button>
     </div>
 
-    <!-- Boss Health Bar (Appears dynamically on Boss waves!) -->
+    <!-- Dynamic Clinical Crisis Event Alert Banner -->
+    <div class="event-banner" id="event-banner" hidden>
+      <span class="event-dot"></span>
+      <strong id="event-banner-text">临床突发事件</strong>
+      <span class="event-timer" id="event-banner-timer">12s</span>
+    </div>
+
+    <!-- Boss Health Bar -->
     <div class="boss-bar-wrap" id="boss-bar-wrap" hidden>
       <div class="boss-bar-head">
-        <strong id="boss-name">☣️ 超级耐药菌王 · MRSA ALPHA</strong>
+        <strong id="boss-name">变异刺突巨兽</strong>
         <span id="boss-hp-num">100%</span>
       </div>
       <div class="boss-bar-track"><div class="boss-bar-fill" id="boss-bar-fill"></div></div>
     </div>
 
-    <!-- Bottom-Center Active Skill Pulse Button (Space / Click) -->
+    <!-- Bottom Touch-Safe Dock (pointer-events: none so bottom-left thumb ALWAYS steers joystick!) -->
     <div class="hud-bottom-dock">
-      <button class="pulse-skill-btn ready" id="btn-pulse-nova">
-        <span class="pulse-ring"></span>
-        <strong id="pulse-label">⚡ 细胞因子清屏波 [空格 / 右键]</strong>
-      </button>
-      <span class="control-hint desktop-hint">鼠标移动 或 WASD 走位 · 自动开火 · 吸取发光结晶进化</span>
-      <span class="control-hint mobile-hint">任意处滑动浮现摇杆 · 自动开火 · 右下释放大招</span>
+      <div class="action-cluster">
+        <button class="circle-skill-btn dash-btn ready" id="btn-dash" aria-label="瞬移闪避">
+          <span class="skill-ico" id="dash-ico"></span>
+          <span class="skill-txt" id="dash-label">闪避</span>
+          <span class="skill-key">Shift</span>
+        </button>
+        <button class="circle-skill-btn ult-btn ready" id="btn-pulse-nova" aria-label="清屏大招">
+          <span class="skill-ico" id="ult-ico"></span>
+          <span class="skill-txt" id="pulse-label">清屏波</span>
+          <span class="skill-key">空格</span>
+        </button>
+      </div>
+      <span class="control-hint desktop-hint">WASD / 鼠标移动 · Shift 闪避擦弹 · 空格 清屏大招</span>
+      <span class="control-hint mobile-hint">左侧滑控摇杆 · 自动开火 · 右下闪避/大招</span>
     </div>
   </div>
 
-  <!-- Title / Level-Up Draft / Pause / Game-Over Overlay -->
+  <!-- Home / Campaign / Endless / Atlas / Lab / Briefing / Draft / Pause Overlay -->
   <div id="overlay-layer" class="overlay-layer"></div>
 
-  <script type="module" src="js/game.js?v=9"></script>
+  <script type="module" src="js/game.js?v=10"></script>
 </body>
 </html>

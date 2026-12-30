@@ -10,6 +10,8 @@ class ImmuneAudio {
     this.lastXpTime = 0;
     this.lastPopTime = 0;
     this.lastChompTime = 0;
+    this.lastGrazeTime = 0;
+    this.lastSynergyTime = 0;
     this.pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98];
   }
 
@@ -265,6 +267,99 @@ class ImmuneAudio {
       o.connect(lp); lp.connect(g); g.connect(ctx.destination);
       o.start(now + off); o.stop(now + off + 0.25);
     }
+  }
+
+  /** Crisp Dash / Pseudopodia Blink whoosh */
+  playDash() {
+    if (this.muted) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(260, now);
+    o.frequency.exponentialRampToValueAtTime(720, now + 0.11);
+    g.gain.setValueAtTime(0.09, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now); o.stop(now + 0.13);
+  }
+
+  /** Crystalline Graze spark ping */
+  playGraze() {
+    if (this.muted) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    if (now - this.lastGrazeTime < 0.12) return;
+    this.lastGrazeTime = now;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(1480, now);
+    o.frequency.exponentialRampToValueAtTime(2200, now + 0.06);
+    g.gain.setValueAtTime(0.055, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now); o.stop(now + 0.08);
+  }
+
+  /** Dual-tone elemental Immune Synergy detonation */
+  playSynergy() {
+    if (this.muted) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    if (now - this.lastSynergyTime < 0.1) return;
+    this.lastSynergyTime = now;
+    for (const [f, type, gain] of [[680, 'triangle', 0.09], [340, 'sawtooth', 0.055]]) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f, now);
+      o.frequency.exponentialRampToValueAtTime(f * 0.55, now + 0.16);
+      g.gain.setValueAtTime(gain, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 0.18);
+    }
+  }
+
+  /** Uplifting harmonic Cytokine Fever swell */
+  playFever() {
+    if (this.muted) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, now + i * 0.05);
+      g.gain.setValueAtTime(0.08, now + i * 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.34);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now + i * 0.05); o.stop(now + i * 0.05 + 0.36);
+    });
+  }
+
+  /** Crisp dual-beep Clinical Crisis Event chime */
+  playEventAlert() {
+    if (this.muted) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [[880, 0], [1174.66, 0.13]].forEach(([f, off]) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, now + off);
+      g.gain.setValueAtTime(0.09, now + off);
+      g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.11);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now + off); o.stop(now + off + 0.12);
+    });
   }
 }
 

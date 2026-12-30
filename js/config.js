@@ -43,6 +43,36 @@ export const IMMUNE_AGENTS = [
     crit: 0.16,
     pulseCd: 6.8,
     perk: '近战吞噬者 · 撞脆皮小怪零伤生吞回血！需躲避红线冲锋、毒池与弹幕（重甲 -35%）'
+  },
+  {
+    id: 'nkcell',
+    name: 'NK 暗影刺客',
+    en: 'NK CELL · 10 μm',
+    icon: '🗡️',
+    color: '#f0abfc',
+    glow: '#e879f9',
+    startWeapon: 'lightning',
+    hp: 90,
+    speed: 326,
+    crit: 0.42,
+    pulseCd: 6.2,
+    unlockRule: { type: 'chapter_or_kills', chapter: 'ch1', kills: 80, label: '通关第 1 章 或 累计歼敌 80 解锁' },
+    perk: '闪避刺客 · 42% 超高暴击 + 冲刺冷却 -30% + 对残血/Boss 触发背刺斩杀'
+  },
+  {
+    id: 'plasma',
+    name: '浆细胞工程师',
+    en: 'PLASMA B-CELL · 14 μm',
+    icon: '🏗️',
+    color: '#5eead4',
+    glow: '#14b8a6',
+    startWeapon: 'antibody',
+    hp: 112,
+    speed: 268,
+    crit: 0.16,
+    pulseCd: 7.0,
+    unlockRule: { type: 'chapter_or_kills', chapter: 'ch2', kills: 180, label: '通关第 2 章 或 累计歼敌 180 解锁' },
+    perk: '炮台召唤流 · 每 7 秒自动部署【免疫抗体炮塔】（最多 3 座），持续齐射并吸引小怪仇恨'
   }
 ];
 
@@ -285,16 +315,83 @@ export const BOSS_SPECS = {
 export const BOSS_ROTATION = ['boss_omicron', 'boss_mrsa', 'boss_cdiff', 'boss_aspergillus', 'boss_meningo', 'boss_carcinoma'];
 
 export const UPGRADE_POOL = [
-  { id: 'antibody',   icon: '🎯', name: 'Y型追踪抗体',     kind: 'weapon',  maxLv: 5, desc: (lv) => lv === 0 ? '发射自动拐弯追踪敌人的高亮 Y 型抗体导弹' : `齐射数 +1、追踪加速与伤害提升（Lv.${lv + 1} · 搭攻速可超武进化）` },
-  { id: 'orbit',      icon: '🛡️', name: '环绕巨噬卫队',     kind: 'weapon',  maxLv: 5, desc: (lv) => lv === 0 ? '召唤 2 颗发光巨噬细胞绕体高速旋转，撞碎贴脸病毒' : `环绕数量 +1、旋转加速与击退增强（Lv.${lv + 1} · 搭再生可超武进化）` },
-  { id: 'tbeam',      icon: '⚡', name: '杀手T细胞激光',    kind: 'weapon',  maxLv: 5, desc: (lv) => lv === 0 ? '周期发射炽白电弧射线，瞬间穿透一整排病原体' : `光束增粗、冷却缩短且暴击伤害暴涨（Lv.${lv + 1} · 搭磁吸可超武进化）` },
-  { id: 'lightning',  icon: '🌩️', name: '补体连锁闪电',     kind: 'weapon',  maxLv: 5, desc: (lv) => lv === 0 ? '释放高压免疫电弧，在附近 4 个病原体间连续弹射劈斩' : `弹射目标 +2、连锁伤害与电弧范围大幅提升（Lv.${lv + 1}）` },
-  { id: 'frost',      icon: '❄️', name: '干扰素冰霜新星',   kind: 'weapon',  maxLv: 5, desc: (lv) => lv === 0 ? '向四周扩散冰蓝干扰素寒环，大幅冻结减速敌群并造成脆裂伤害' : `冰环半径扩大、冻结时间延长且寒霜伤害提升（Lv.${lv + 1}）` },
-  { id: 'nova',       icon: '🔥', name: '细胞因子烈焰环',   kind: 'weapon',  maxLv: 5, desc: (lv) => lv === 0 ? '周期性爆发炽金冲击波，强力击退并灼烧近身敌群' : `烈焰半径扩大、击退与灼烧爆发力提升（Lv.${lv + 1}）` },
-  { id: 'antibiotic', icon: '💊', name: '广谱抗生素空袭',   kind: 'weapon',  maxLv: 5, desc: (lv) => lv === 0 ? '精准锁定敌群最密处空降荧光蓝等离子轰炸，重创耐药菌' : `空袭枚数 +1、爆破范围提升（Lv.${lv + 1} · 搭烈焰环可超武进化）` },
-  { id: 'magnet',     icon: '🧲', name: '趋化因子强磁吸',   kind: 'passive', maxLv: 4, desc: () => '大幅扩大结晶吸附半径 +12% 移速（超武合成组件：杀手T激光）' },
-  { id: 'haste',      icon: '⏩', name: '免疫狂暴攻速',     kind: 'passive', maxLv: 4, desc: () => '全武器发射频率 +15%、暴击率 +7%（超武合成组件：Y型抗体）' },
-  { id: 'regen',      icon: '❤️', name: '干细胞修复再生',   kind: 'passive', maxLv: 4, desc: () => '立刻回血 +28、生命上限 +22 并持续再生（超武合成组件：巨噬卫队）' }
+  {
+    id: 'antibody', icon: '🎯', name: 'Y型追踪抗体', kind: 'weapon', maxLv: 5,
+    statLine: (lv) => lv === 0 ? '自动追踪抗体 ×1' : `齐射 +1 · 伤害 +25%`,
+    synergyTag: '联动：搭【杀手T激光】→ 调理素标记',
+    desc: (lv) => lv === 0 ? '自动追踪最近敌人' : `Lv.${lv + 1} · 搭攻速可超武`
+  },
+  {
+    id: 'orbit', icon: '🛡️', name: '环绕巨噬卫队', kind: 'weapon', maxLv: 5,
+    statLine: (lv) => lv === 0 ? '环绕护盾 ×2' : `护盾 +1 · 旋转提速`,
+    synergyTag: '超武：搭【干细胞再生】→ 恒星光环',
+    desc: (lv) => lv === 0 ? '高速旋转撞碎贴脸怪' : `Lv.${lv + 1} · 搭再生可超武`
+  },
+  {
+    id: 'tbeam', icon: '⚡', name: '杀手T细胞激光', kind: 'weapon', maxLv: 5,
+    statLine: (lv) => lv === 0 ? '穿透直线死光' : `光束增粗 · 暴伤提升`,
+    synergyTag: '联动：搭【追踪抗体】→ 调理素标记',
+    desc: (lv) => lv === 0 ? '瞬间穿透整排病原体' : `Lv.${lv + 1} · 搭磁吸可超武`
+  },
+  {
+    id: 'lightning', icon: '🌩️', name: '补体连锁闪电', kind: 'weapon', maxLv: 5,
+    statLine: (lv) => lv === 0 ? '弹射 5 目标电弧' : `弹射 +2 · 伤害 +30%`,
+    synergyTag: '联动：搭【冰霜新星】→ 超导脆裂',
+    desc: (lv) => lv === 0 ? '高压电弧连续跳劈' : `Lv.${lv + 1} · 搭冰霜触发冰爆`
+  },
+  {
+    id: 'frost', icon: '❄️', name: '干扰素冰霜新星', kind: 'weapon', maxLv: 5,
+    statLine: (lv) => lv === 0 ? '扩散冰环减速 58%' : `半径 +28 · 冻结延长`,
+    synergyTag: '联动：搭【连锁闪电】→ 超导脆裂',
+    desc: (lv) => lv === 0 ? '冻结并减速周边敌群' : `Lv.${lv + 1} · 搭闪电触发冰爆`
+  },
+  {
+    id: 'nova', icon: '🔥', name: '细胞因子烈焰环', kind: 'weapon', maxLv: 5,
+    statLine: (lv) => lv === 0 ? '击退灼烧冲击波' : `半径 +24 · 灼烧增伤`,
+    synergyTag: '联动：搭【抗生素空袭】→ 热休克溶菌',
+    desc: (lv) => lv === 0 ? '击退并挂灼烧状态' : `Lv.${lv + 1} · 搭空袭触发斩杀`
+  },
+  {
+    id: 'antibiotic', icon: '💊', name: '广谱抗生素空袭', kind: 'weapon', maxLv: 5,
+    statLine: (lv) => lv === 0 ? '范围等离子轰炸' : `空袭枚数 +1 · 范围扩大`,
+    synergyTag: '联动：搭【烈焰环】→ 热休克溶菌',
+    desc: (lv) => lv === 0 ? '定点重创耐药菌群' : `Lv.${lv + 1} · 搭烈焰可超武`
+  },
+  {
+    id: 'magnet', icon: '🧲', name: '趋化因子强磁吸', kind: 'passive', maxLv: 4,
+    statLine: () => '吸附 +48 · 移速 +12%',
+    synergyTag: '超武组件：【杀手T激光】',
+    desc: () => '高机动抢晶走位核心'
+  },
+  {
+    id: 'haste', icon: '⏩', name: '免疫狂暴攻速', kind: 'passive', maxLv: 4,
+    statLine: () => '射速 +15% · 暴击 +7%',
+    synergyTag: '超武组件：【Y型追踪抗体】',
+    desc: () => '全局输出频率倍增'
+  },
+  {
+    id: 'regen', icon: '❤️', name: '干细胞修复再生', kind: 'passive', maxLv: 4,
+    statLine: () => '生命 +22 · 瞬回 +28',
+    synergyTag: '超武组件：【环绕巨噬卫队】',
+    desc: () => '持久续航与容错保障'
+  }
+];
+
+// 3 Elemental Immune Chemical Reactions (Dual-Weapon Synergies!)
+export const SYNERGIES = [
+  { id: 'superconduct', reqA: 'frost',    reqB: 'lightning',  color: '#67e8f9', name: '超导脆裂',   desc: '闪电命中冰冻目标引爆 95px 冰晶震荡（2.4× 伤害）' },
+  { id: 'heatshock',    reqA: 'nova',     reqB: 'antibiotic', color: '#fb923c', name: '热休克溶菌', desc: '空袭命中灼烧敌人直接斩杀 22% 残血（Boss +60% 爆伤）' },
+  { id: 'opsonize',     reqA: 'antibody', reqB: 'tbeam',      color: '#fde047', name: '调理素标记', desc: '抗体挂标记，激光穿透标记目标必出 2.2× 超级暴击' }
+];
+
+// 6 Risk/Reward Mutation Relics (Dropped from Bosses & Inflamed Lesion Chests!)
+export const MUTATION_RELICS = [
+  { id: 'glass_cannon',    icon: '💥', name: '玻璃大炮基因', statLine: '全伤 +65%',       tradeoff: '代价：最大生命 -35%' },
+  { id: 'blood_frenzy',    icon: '🩸', name: '嗜血连杀突变', statLine: '每 10 连杀回 +12HP', tradeoff: '代价：关闭自然回血' },
+  { id: 'turret_focus',    icon: '🎯', name: '凝神超载核心', statLine: '静止 0.7s 攻速 +95%', tradeoff: '高风险定点赌爆发' },
+  { id: 'graze_overclock', icon: '⚡', name: '神经反射超频', statLine: '闪避CD -35% · 擦弹×2', tradeoff: '极限微操高手神器' },
+  { id: 'giant_slayer',    icon: '👑', name: '巨噬克星蛋白', statLine: '精英/Boss 伤 +50%', tradeoff: '暴击倍率升至 2.1×' },
+  { id: 'vampiric_fever',  icon: '🔥', name: '狂热虹吸细胞', statLine: '狂热回 25% 血 · +3s', tradeoff: '越战越勇续航核心' }
 ];
 
 export const SUPER_EVOLUTIONS = [

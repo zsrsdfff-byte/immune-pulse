@@ -11,10 +11,91 @@ export function drawAgentSpecimen(g, agentId, r, t, opts = {}) {
     overdrive = false,
     phagoStacks = 0,
     chompPulse = 0,
-    showAura = false
+    showAura = false,
+    dashing = false
   } = opts;
 
   g.save();
+  if (dashing) g.globalAlpha = 0.78;
+
+  if (agentId === 'nkcell') {
+    // NK Cell (Natural Killer Shadow Assassin): deep violet-crimson lymphocyte + twin orbiting shadow-blades!
+    g.shadowBlur = 18;
+    g.shadowColor = flashHurt ? '#ff4769' : '#e879f9';
+
+    // Twin crescent perforin-blade arcs orbiting tightly
+    for (let k = 0; k < 2; k++) {
+      const a = t * 3.8 + k * Math.PI;
+      g.save();
+      g.rotate(a);
+      g.strokeStyle = k === 0 ? '#f0abfc' : '#67e8f9';
+      g.lineWidth = Math.max(2, r * 0.14);
+      g.lineCap = 'round';
+      g.beginPath();
+      g.arc(0, 0, r * 1.28, -0.55, 0.55);
+      g.stroke();
+      g.restore();
+    }
+
+    const bodyGrad = g.createRadialGradient(-r * 0.2, -r * 0.2, 2, 0, 0, r * 1.15);
+    bodyGrad.addColorStop(0, flashHurt ? 'rgba(255, 110, 130, 0.6)' : 'rgba(232, 121, 249, 0.45)');
+    bodyGrad.addColorStop(1, 'rgba(88, 28, 135, 0.34)');
+    g.fillStyle = bodyGrad;
+    g.strokeStyle = flashHurt ? '#ff8da1' : (overdrive ? '#fbbf24' : '#f0abfc');
+    g.lineWidth = 2.6;
+    g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.stroke();
+
+    // Slightly indented kidney-oval NK nucleus
+    g.shadowBlur = 0;
+    g.fillStyle = '#fae8ff';
+    g.beginPath(); g.ellipse(-r * 0.12, 0, r * 0.48, r * 0.54, -0.15, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#701a75';
+    g.beginPath(); g.ellipse(-r * 0.14, 0, r * 0.3, r * 0.34, -0.15, 0, Math.PI * 2); g.fill();
+
+    // Bright cyan-magenta azurophilic lytic granules
+    const granPos = [[0.52, -0.3], [0.58, 0.08], [0.46, 0.38]];
+    for (let i = 0; i < granPos.length; i++) {
+      g.fillStyle = i % 2 === 0 ? '#67e8f9' : '#ff4d6d';
+      g.beginPath(); g.arc(r * granPos[i][0], r * granPos[i][1], Math.max(2, r * 0.13), 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+    return;
+  }
+
+  if (agentId === 'plasma') {
+    // Plasma B-Cell Engineer: oval cell with concentric RER rings + eccentric "clock-face" spoked nucleus!
+    g.shadowBlur = 18;
+    g.shadowColor = flashHurt ? '#ff4769' : '#2dd4bf';
+    const bodyGrad = g.createRadialGradient(-r * 0.25, -r * 0.15, 2, 0, 0, r * 1.25);
+    bodyGrad.addColorStop(0, flashHurt ? 'rgba(255, 110, 130, 0.55)' : 'rgba(94, 234, 212, 0.44)');
+    bodyGrad.addColorStop(1, 'rgba(13, 148, 136, 0.22)');
+    g.fillStyle = bodyGrad;
+    g.strokeStyle = flashHurt ? '#ff8da1' : (overdrive ? '#fbbf24' : '#5eead4');
+    g.lineWidth = 2.6;
+    g.beginPath(); g.ellipse(0, 0, r * 1.08, r * 0.9, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+
+    // Concentric Rough Endoplasmic Reticulum (antibody factory!) arcs
+    g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(153, 246, 228, 0.62)';
+    g.lineWidth = Math.max(1.3, r * 0.09);
+    for (const scale of [0.48, 0.68]) {
+      g.beginPath(); g.arc(-r * 0.12, 0, r * scale, -0.95, 0.95); g.stroke();
+    }
+
+    // Authentic eccentric "clock-face" cartwheel chromatin nucleus!
+    const nx = -r * 0.32, ny = 0, nr = r * 0.42;
+    g.fillStyle = '#0f766e';
+    g.strokeStyle = '#ccfbf1';
+    g.lineWidth = 1.6;
+    g.beginPath(); g.arc(nx, ny, nr, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#f0fdfa';
+    for (let s = 0; s < 6; s++) {
+      const sa = (s / 6) * Math.PI * 2 + t * 0.3;
+      g.beginPath(); g.arc(nx + Math.cos(sa) * nr * 0.62, ny + Math.sin(sa) * nr * 0.62, Math.max(1.2, nr * 0.18), 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+    return;
+  }
 
   if (agentId === 'macrophage') {
     if (showAura) {
@@ -518,8 +599,89 @@ export function drawPathogenSpecimen(g, type, r, t, opts = {}) {
 }
 
 /**
- * Render an animated dark-field microscope specimen onto any small <canvas>
- * inside Codex cards and Pre-Stage Briefings so Codex === Game === Reality!
+ * Draw a deployed Plasma B-Cell Antibody Turret (Summoner Build!).
+ */
+export function drawTurretSpecimen(g, r, t, lifePct = 1) {
+  g.save();
+  // Subtle taunt/range indicator ring
+  g.strokeStyle = `rgba(94, 234, 212, ${0.18 + Math.sin(t * 4) * 0.06})`;
+  g.lineWidth = 1.4;
+  g.setLineDash([5, 6]);
+  g.beginPath(); g.arc(0, 0, r * 2.1, 0, Math.PI * 2); g.stroke();
+  g.setLineDash([]);
+
+  // Remaining lifetime arc
+  g.strokeStyle = '#5eead4';
+  g.lineWidth = 2.6;
+  g.beginPath(); g.arc(0, 0, r + 5, -Math.PI / 2, -Math.PI / 2 + Math.max(0, lifePct) * Math.PI * 2); g.stroke();
+
+  g.fillStyle = 'rgba(13, 148, 136, 0.34)';
+  g.strokeStyle = '#99f6e4';
+  g.lineWidth = 2;
+  g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.stroke();
+
+  // Rotating 3-arm Y-antibody emitter core
+  g.rotate(t * 1.8);
+  g.strokeStyle = '#f0fdfa';
+  g.lineWidth = 2.2;
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    g.save(); g.rotate(a);
+    g.beginPath();
+    g.moveTo(0, 0); g.lineTo(r * 0.65, 0);
+    g.moveTo(r * 0.45, 0); g.lineTo(r * 0.85, -r * 0.28);
+    g.moveTo(r * 0.45, 0); g.lineTo(r * 0.85, r * 0.28);
+    g.stroke();
+    g.restore();
+  }
+  g.restore();
+}
+
+/**
+ * Draw an Inflamed Tissue Lesion Objective on the 2.2x scrolling map!
+ */
+export function drawLesionSpecimen(g, r, t, hpPct = 1) {
+  g.save();
+  const pulse = 1 + Math.sin(t * 3.8) * 0.08;
+  const grad = g.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.65 * pulse);
+  grad.addColorStop(0, 'rgba(255, 77, 109, 0.52)');
+  grad.addColorStop(0.55, 'rgba(251, 146, 60, 0.22)');
+  grad.addColorStop(1, 'rgba(255, 77, 109, 0)');
+  g.fillStyle = grad;
+  g.beginPath(); g.arc(0, 0, r * 1.65 * pulse, 0, Math.PI * 2); g.fill();
+
+  // Outer inflamed membrane
+  g.fillStyle = 'rgba(136, 19, 55, 0.65)';
+  g.strokeStyle = '#ff6b81';
+  g.lineWidth = 2.6;
+  g.beginPath();
+  for (let i = 0; i <= 28; i++) {
+    const a = (i / 28) * Math.PI * 2;
+    const rr = r * (0.94 + Math.sin(a * 5 + t * 2.5) * 0.09);
+    if (i === 0) g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    else g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  g.closePath(); g.fill(); g.stroke();
+
+  // Necrotic glowing amber core
+  g.fillStyle = '#fbbf24';
+  g.beginPath(); g.arc(0, 0, r * 0.36 * pulse, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#450a0a';
+  g.beginPath(); g.arc(0, 0, r * 0.16, 0, Math.PI * 2); g.fill();
+
+  // Crisp HP ring
+  g.strokeStyle = 'rgba(0,0,0,0.55)';
+  g.lineWidth = 4;
+  g.beginPath(); g.arc(0, 0, r + 8, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = '#fbbf24';
+  g.lineWidth = 3;
+  g.beginPath(); g.arc(0, 0, r + 8, -Math.PI / 2, -Math.PI / 2 + Math.max(0, hpPct) * Math.PI * 2); g.stroke();
+  g.restore();
+}
+
+/**
+ * Render an animated dark-field microscope specimen onto any <canvas>
+ * (supports both 52px mini avatars and 220px HD Split-Pane Microscopy Atlas stage!).
  */
 export function renderSpecimenSlide(canvasEl, kind, id, timeSec = 0) {
   if (!canvasEl) return;
@@ -527,28 +689,53 @@ export function renderSpecimenSlide(canvasEl, kind, id, timeSec = 0) {
   const w = canvasEl.width, h = canvasEl.height;
   g.clearRect(0, 0, w, h);
 
-  // Subtle dark-field confocal backdrop + microscope crosshair reticle
-  const bg = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w * 0.6);
-  bg.addColorStop(0, kind === 'boss' ? 'rgba(65, 16, 30, 0.92)' : 'rgba(14, 34, 48, 0.92)');
-  bg.addColorStop(1, 'rgba(5, 10, 18, 0.98)');
+  const isLarge = w >= 140;
+  const bg = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w * 0.58);
+  bg.addColorStop(0, kind === 'boss' ? 'rgba(72, 16, 32, 0.94)' : 'rgba(13, 36, 52, 0.94)');
+  bg.addColorStop(0.75, 'rgba(6, 14, 24, 0.98)');
+  bg.addColorStop(1, 'rgba(3, 7, 14, 1)');
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
 
-  g.strokeStyle = 'rgba(88, 240, 255, 0.14)';
+  // Confocal microscope rings & graduated crosshairs
+  g.strokeStyle = 'rgba(82, 229, 255, 0.14)';
   g.lineWidth = 1;
   g.beginPath();
-  g.moveTo(w / 2, 4); g.lineTo(w / 2, h - 4);
-  g.moveTo(4, h / 2); g.lineTo(w - 4, h / 2);
+  g.moveTo(w / 2, 6); g.lineTo(w / 2, h - 6);
+  g.moveTo(6, h / 2); g.lineTo(w - 6, h / 2);
   g.stroke();
-  g.beginPath(); g.arc(w / 2, h / 2, Math.min(w, h) * 0.39, 0, Math.PI * 2); g.stroke();
+
+  const outerR = Math.min(w, h) * 0.41;
+  g.beginPath(); g.arc(w / 2, h / 2, outerR, 0, Math.PI * 2); g.stroke();
+  if (isLarge) {
+    g.strokeStyle = 'rgba(82, 229, 255, 0.08)';
+    g.beginPath(); g.arc(w / 2, h / 2, outerR * 0.58, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(82, 229, 255, 0.25)';
+    for (let i = -3; i <= 3; i++) {
+      if (i === 0) continue;
+      const d = (outerR / 4) * i;
+      g.beginPath();
+      g.moveTo(w / 2 + d, h / 2 - 4); g.lineTo(w / 2 + d, h / 2 + 4);
+      g.moveTo(w / 2 - 4, h / 2 + d); g.lineTo(w / 2 + 4, h / 2 + d);
+      g.stroke();
+    }
+  }
 
   g.save();
   g.translate(w / 2, h / 2);
-  const r = Math.min(w, h) * (kind === 'boss' ? 0.27 : 0.25);
+  const r = Math.min(w, h) * (kind === 'boss' ? 0.28 : 0.26);
   if (kind === 'agent') {
     drawAgentSpecimen(g, id, r, timeSec, { showAura: id === 'macrophage' });
   } else {
     drawPathogenSpecimen(g, id, r, timeSec, { facing: -0.35 });
   }
   g.restore();
+
+  if (isLarge) {
+    const vig = g.createRadialGradient(w / 2, h / 2, outerR * 0.8, w / 2, h / 2, w * 0.65);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(2,5,10,0.65)');
+    g.fillStyle = vig;
+    g.fillRect(0, 0, w, h);
+  }
 }
